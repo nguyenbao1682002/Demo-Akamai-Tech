@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950">
+<head>
+    <meta charset="UTF-8">
+    <title>Akamai Intelligent Edge Platform - Enterprise Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+</head>
+<body class="h-full text-slate-100 antialiased flex flex-col justify-between selection:bg-blue-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md sticky top-0 z-40 px-6 py-4 flex justify-between items-center shadow-lg">
+        <div class="flex items-center space-x-3">
+            <div class="h-3.5 w-3.5 rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.5)] animate-pulse"></div>
+            <div>
+                <span class="font-bold text-base tracking-wide text-white">AKAMAI <span class="text-blue-400">INTELLIGENT EDGE</span> PLATFORM</span>
+                <span class="text-xs text-slate-400 block font-mono">Enterprise Commerce Security & Acceleration</span>
+            </div>
+        </div>
+        <div class="flex items-center space-x-3">
+            <button onclick="switchTab('store')" id="btn-tab-store" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow-md transition">🛍️ Store Demo</button>
+            <button onclick="switchTab('report')" id="btn-tab-report" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-lg text-xs font-semibold transition border border-slate-700">📊 Test Report Dashboard</button>
+            <a href="/admin.html" target="_blank" class="bg-slate-800/60 hover:bg-slate-800 text-slate-400 border border-slate-700 px-3 py-2 rounded-lg text-xs font-semibold transition">⚙️ Admin Control</a>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto w-full p-6 lg:p-8 flex-1 relative">
+        
+        <!-- WAITING ROOM OVERLAY -->
+        <div id="waiting-room" class="absolute inset-0 bg-slate-950/95 backdrop-blur-md hidden z-50 flex flex-col items-center justify-center p-6 text-center rounded-2xl border border-amber-500/30">
+            <div class="relative w-20 h-20 mb-6">
+                <div class="absolute inset-0 border-4 border-amber-500/20 rounded-full"></div>
+                <div class="absolute inset-0 border-4 border-amber-500 border-t-transparent rounded-full animate-spin"></div>
+                <div class="absolute inset-0 flex items-center justify-center font-bold text-amber-400 text-sm" id="countdown-number">4</div>
+            </div>
+            <h2 class="text-2xl font-bold text-white mb-2">Akamai Virtual Waiting Room</h2>
+            <p class="text-slate-400 text-sm max-w-md mb-4">Traffic peak detected. Edge Cloud is managing load and queuing requests...</p>
+            <div class="bg-slate-900 border border-slate-800 px-6 py-3 rounded-xl font-mono text-xs text-amber-300">
+                ⏳ Estimated wait time: <span id="countdown-sec" class="text-white font-bold">4 seconds</span>
+            </div>
+        </div>
+
+        <!-- TAB 1: STORE & CONTROL PANEL -->
+        <div id="view-store" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-8 space-y-4">
+                <div class="flex justify-between items-center bg-slate-900/50 p-4 rounded-xl border border-slate-800/80">
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Edge-Delivered Catalog</h2>
+                        <p class="text-xs text-slate-400">Optimized via Akamai Image Manager & Edge Delivery</p>
+                    </div>
+                    <span id="product-count" class="text-xs bg-blue-950/60 text-blue-300 border border-blue-500/30 px-3 py-1 rounded-full font-mono">Loading...</span>
+                </div>
+                
+                <div id="image-badge" class="bg-blue-950/30 border border-blue-500/20 text-blue-300 px-4 py-3 rounded-xl text-xs flex items-center space-x-2">
+                    <span>🖼️ <strong>Image Manager:</strong> Serving HD Desktop Assets.</span>
+                </div>
+
+                <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- CONTROL PANEL -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5 sticky top-24">
+                    <h3 class="text-sm font-bold text-slate-200 tracking-wide uppercase flex items-center justify-between">
+                        <span>⚡ Edge Control Center</span>
+                        <span class="h-2 w-2 rounded-full bg-blue-500 animate-ping"></span>
+                    </h3>
+                    
+                    <div class="space-y-3">
+                        <div>
+                            <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">Geo-Routing (GTM):</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="fetchProducts('US', currentDevice)" class="bg-slate-800 hover:bg-slate-700 py-2 rounded-lg text-xs font-medium transition border border-slate-700 text-slate-200">🇺🇸 US PoP</button>
+                                <button onclick="fetchProducts('VN', currentDevice)" class="bg-slate-800 hover:bg-slate-700 py-2 rounded-lg text-xs font-medium transition border border-slate-700 text-slate-200">🇻🇳 VN PoP</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">Client & Optimization:</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="fetchProducts(currentCountry, 'desktop')" class="bg-slate-800 hover:bg-slate-700 py-2 rounded-lg text-xs font-medium transition border border-slate-700 text-slate-200">💻 Desktop (HD)</button>
+                                <button onclick="fetchProducts(currentCountry, 'mobile')" class="bg-slate-800 hover:bg-slate-700 py-2 rounded-lg text-xs font-medium transition border border-slate-700 text-slate-200">📱 Mobile (WebP)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-3 border-t border-slate-800">
+                        <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">Security & Load Testing:</label>
+                        <button onclick="fetchProducts(currentCountry, currentDevice, false, true, false)" class="w-full bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/30 text-rose-300 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-2">
+                            <span>🛡️</span> <span>Test WAF (SQL Injection)</span>
+                        </button>
+                        <button onclick="fetchProducts(currentCountry, currentDevice, true, false, false)" class="w-full bg-purple-950/40 hover:bg-purple-900/50 border border-purple-500/30 text-purple-300 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-2">
+                            <span>🤖</span> <span>Test Bot Manager</span>
+                        </button>
+                        <button onclick="fetchProducts(currentCountry, currentDevice, false, false, true)" class="w-full bg-amber-950/40 hover:bg-amber-900/50 border border-amber-500/30 text-amber-300 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-2">
+                            <span>🔥</span> <span>Test Flash Sale (Queue)</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-950 rounded-xl p-4 border border-slate-800/80 font-mono text-xs space-y-2">
+                        <div class="text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">Live Telemetry</div>
+                        <div class="flex justify-between"><span class="text-slate-400">⏱️ Response:</span> <span id="log-time" class="text-amber-400 font-bold">--</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">📦 Cache:</span> <span id="log-cache" class="font-bold">--</span></div>
+                        <div class="flex justify-between"><span class="text-slate-400">📍 Source:</span> <span id="log-source" class="text-blue-400 font-bold">--</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: TEST REPORT -->
+        <div id="view-report" class="hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex justify-between items-center mb-6 border-b border-slate-800 pb-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-white">📋 Enterprise Test Report</h2>
+                        <p class="text-xs text-slate-400 mt-1">Summary of security, performance, and scalability test results on Akamai Edge.</p>
+                    </div>
+                    <button onclick="loadTestReport()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-xs font-semibold transition shadow-md">🔄 Refresh Report</button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                        <div class="text-xs text-slate-400">Total Requests</div>
+                        <div id="rep-total" class="text-2xl font-bold text-white mt-1 font-mono">0</div>
+                    </div>
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                        <div class="text-xs text-slate-400">Cache Hit Ratio</div>
+                        <div id="rep-hitrate" class="text-2xl font-bold text-emerald-400 mt-1 font-mono">0%</div>
+                    </div>
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                        <div class="text-xs text-slate-400">Bots Blocked</div>
+                        <div id="rep-bots" class="text-2xl font-bold text-purple-400 mt-1 font-mono">0</div>
+                    </div>
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                        <div class="text-xs text-slate-400">WAF Threats Blocked</div>
+                        <div id="rep-waf" class="text-2xl font-bold text-rose-400 mt-1 font-mono">0</div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-800">
+                    <table class="w-full text-left text-xs font-mono">
+                        <thead class="bg-slate-950 text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                            <tr>
+                                <th class="p-4">Module</th>
+                                <th class="p-4">Scenario</th>
+                                <th class="p-4">Expected Behavior</th>
+                                <th class="p-4">Actual Status</th>
+                                <th class="p-4 text-center">Result</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800 text-slate-300">
+                            <tr>
+                                <td class="p-4 font-bold text-white">1. WAF</td>
+                                <td class="p-4">Malicious Payload Injection</td>
+                                <td class="p-4">Immediate block at Edge</td>
+                                <td class="p-4 text-slate-400">HTTP 403 Forbidden</td>
+                                <td class="p-4 text-center"><span class="bg-emerald-950 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full font-bold">PASS ✅</span></td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-bold text-white">2. Bot Manager</td>
+                                <td class="p-4">Automated Data Scraper</td>
+                                <td class="p-4">Detect & block behavior</td>
+                                <td class="p-4 text-slate-400">Bot Challenge triggered</td>
+                                <td class="p-4 text-center"><span class="bg-emerald-950 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full font-bold">PASS ✅</span></td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-bold text-white">3. Waiting Room</td>
+                                <td class="p-4">Traffic Spike Simulation</td>
+                                <td class="p-4">Protect Origin via Queue</td>
+                                <td class="p-4 text-slate-400">Queue page active</td>
+                                <td class="p-4 text-center"><span class="bg-emerald-950 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full font-bold">PASS ✅</span></td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-bold text-white">4. Image Mgr</td>
+                                <td class="p-4">Responsive Asset Delivery</td>
+                                <td class="p-4">Auto-convert to WebP</td>
+                                <td class="p-4 text-slate-400">90% Bandwidth saved</td>
+                                <td class="p-4 text-center"><span class="bg-emerald-950 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full font-bold">PASS ✅</span></td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-bold text-white">5. Caching</td>
+                                <td class="p-4">Multi-region Query</td>
+                                <td class="p-4">Sub-5ms response</td>
+                                <td class="p-4 text-slate-400">Cache HIT status</td>
+                                <td class="p-4 text-center"><span class="bg-emerald-950 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full font-bold">PASS ✅</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentCountry = 'US';
+        let currentDevice = 'desktop';
+
+        function switchTab(tab) {
+            const storeView = document.getElementById('view-store');
+            const reportView = document.getElementById('view-report');
+            const btnStore = document.getElementById('btn-tab-store');
+            const btnReport = document.getElementById('btn-tab-report');
+
+            if (tab === 'store') {
+                storeView.classList.remove('hidden');
+                reportView.classList.add('hidden');
+                btnStore.className = "bg-blue-600 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow-md transition";
+                btnReport.className = "bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-lg text-xs font-semibold transition border border-slate-700";
+            } else {
+                storeView.classList.add('hidden');
+                reportView.classList.remove('hidden');
+                btnReport.className = "bg-blue-600 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow-md transition";
+                btnStore.className = "bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-lg text-xs font-semibold transition border border-slate-700";
+                loadTestReport();
+            }
+        }
+
+        async function loadTestReport() {
+            try {
+                const res = await fetch('/api/admin/stats');
+                const data = await res.json();
+                document.getElementById('rep-total').innerText = data.totalRequests || 0;
+                document.getElementById('rep-hitrate').innerText = data.hitRate || '0%';
+                document.getElementById('rep-bots').innerText = data.botsBlocked || 0;
+                document.getElementById('rep-waf').innerText = data.wafBlocked || 0;
+            } catch (e) {
+                console.error("Lỗi tải báo cáo:", e);
+            }
+        }
+
+        async function fetchProducts(country, device, isBot = false, isWaf = false, isFlashSale = false) {
+            currentCountry = country || currentCountry;
+            currentDevice = device || currentDevice;
+
+            if (isFlashSale) {
+                const waitingRoom = document.getElementById('waiting-room');
+                const countNum = document.getElementById('countdown-number');
+                const countSec = document.getElementById('countdown-sec');
+                waitingRoom.classList.remove('hidden');
+
+                let timeLeft = 4;
+                countNum.innerText = timeLeft;
+                countSec.innerText = `${timeLeft} giây`;
+
+                let timer = setInterval(() => {
+                    timeLeft--;
+                    countNum.innerText = timeLeft;
+                    countSec.innerText = `${timeLeft} giây`;
+                    if (timeLeft <= 0) {
+                        clearInterval(timer);
+                        waitingRoom.classList.add('hidden');
+                        executeFetch(currentCountry, currentDevice, false, false, true);
+                    }
+                }, 1000);
+                return;
+            }
+
+            executeFetch(currentCountry, currentDevice, isBot, isWaf, false);
+        }
+
+        async function executeFetch(country, device, isBot, isWaf, isFlashSale) {
+            try {
+                let url = `/api/products?country=${country}&device=${device}&bot=${isBot}&waf=${isWaf}&flashsale=${isFlashSale}`;
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (data.is_waf || data.is_bot) {
+                    alert(data.message);
+                    document.getElementById('log-time').innerText = data.time_taken;
+                    document.getElementById('log-cache').innerText = data.cache_status;
+                    document.getElementById('log-source').innerText = data.source;
+                    return;
+                }
+
+                if (data.products) {
+                    renderProducts(data.products, device);
+                    document.getElementById('log-time').innerText = data.time_taken;
+                    document.getElementById('log-cache').innerText = data.cache_status;
+                    document.getElementById('log-source').innerText = data.source;
+                }
+            } catch (e) {
+                console.error("Lỗi kết nối:", e);
+            }
+        }
+
+        function renderProducts(products, device) {
+            const grid = document.getElementById('product-grid');
+            const isVN = currentCountry === 'VN';
+            
+            document.getElementById('product-count').innerText = `${products.length} products`;
+            
+            // Cập nhật nhãn Image Manager
+            const badge = document.getElementById('image-badge');
+            badge.innerHTML = device === 'mobile' 
+                ? `<span>📱 <strong>Image Manager:</strong> Serving WebP Assets (Optimized).</span>`
+                : `<span>🖼️ <strong>Image Manager:</strong> Serving HD Desktop Assets.</span>`;
+
+            grid.innerHTML = products.map(p => {
+                // 1. Sửa lỗi tính tiền: giả định giá trong JSON là số nguyên hoặc float chuẩn
+                // Chuyển đổi giá sang số, nhân tỷ giá, và định dạng lại
+                const rawPrice = parseFloat(p.price.toString().replace(/[^0-9.]/g, ''));
+                const priceVND = (rawPrice * 25000).toLocaleString('vi-VN');
+                const displayPrice = isVN ? `${priceVND} ₫` : `$${rawPrice.toFixed(2)}`;
+
+                // 2. Sửa lỗi "undefined": Sử dụng toán tử || để hiển thị giá trị mặc định nếu dữ liệu bị trống
+                const displaySize = p.image_size || 'N/A';
+                const displayOptimized = p.optimized || 'Standard';
+
+                return `
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 hover:border-slate-700 transition flex flex-col justify-between shadow-md">
+                        <div>
+                            <div class="overflow-hidden rounded-lg mb-3 border border-slate-800 h-36 bg-slate-950">
+                                <img src="${p.image_url}" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+                            </div>
+                            <span class="text-[10px] bg-slate-800 text-blue-400 px-2 py-0.5 rounded font-mono border border-slate-700">
+                                ${displayOptimized}
+                            </span>
+                            <h3 class="text-sm font-bold text-white mt-2">${p.name}</h3>
+                        </div>
+                        <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-800">
+                            <span class="text-emerald-400 font-bold text-lg">${displayPrice}</span>
+                            <span class="text-[11px] text-slate-500 font-mono">${displaySize}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Tải mặc định khi mở trang
+        fetchProducts('US', 'desktop');
+    </script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full bg-slate-950">
+<head>
+    <meta charset="UTF-8">
+    <title>Akamai Control Center - Admin & Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style> body { font-family: 'Inter', sans-serif; } </style>
+</head>
+<body class="h-full text-slate-100 antialiased flex flex-col justify-between">
+
+    <!-- Top Bar -->
+    <header class="border-b border-slate-800 bg-slate-900/60 backdrop-blur px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+            <div class="h-3 w-3 rounded-full bg-blue-500"></div>
+            <span class="font-bold text-lg text-white">Akamai <span class="text-emerald-400">Control Center</span></span>
+        </div>
+        <a href="/" class="text-slate-400 hover:text-white text-sm font-semibold transition flex items-center space-x-1.5">
+            <span>← Back to Shopping</span>
+        </a>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto w-full p-8 space-y-8 my-auto">
+        <div class="flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-white tracking-tight">Real-time Operations & Monitoring Centerc</h1>
+                <p class="text-slate-400 text-sm mt-1">Manage global Fast Purge and monitor Edge network metrics in real-time.</p>
+            </div>
+            <!-- Nút Reset Mới -->
+            <button onclick="triggerReset()" class="bg-amber-600 hover:bg-amber-500 text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-lg shadow-amber-600/20 transition flex items-center space-x-2">
+                <span>🔄 Reset</span>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Fast Purge Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                <div>
+                    <h2 class="text-lg font-bold text-white mb-2 flex items-center space-x-2">
+                        <span>🚀 Akamai Fast Purge API</span>
+                    </h2>
+                    <p class="text-slate-400 text-sm mb-6">Purge the product cache across all global Edge points of presence in less than 2 seconds.</p>
+                </div>
+                <div>
+                    <button onclick="triggerPurge()" class="bg-rose-600 hover:bg-rose-500 text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow-lg shadow-rose-600/20 transition">
+                        Purge All
+                    </button>
+                    <p id="purge-status" class="mt-3 text-xs font-mono text-amber-400 h-5"></p>
+                </div>
+            </div>
+
+            <!-- Real-Time Metrics Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-bold text-white">📊 Real-Time Analytics</h2>
+                    <span class="flex h-2 w-2 relative">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                </div>
+                <div class="space-y-3 font-mono text-sm bg-slate-950 p-4 rounded-xl border border-slate-800/80">
+                    <div class="flex justify-between border-b border-slate-800/60 pb-2">
+                        <span class="text-slate-400">Total Requests:</span> 
+                        <span id="s-total" class="text-white font-bold">0</span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-800/60 pb-2">
+                        <span class="text-slate-400">Edge Cache Hits:</span> 
+                        <span id="s-hits" class="text-emerald-400 font-bold">0</span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-800/60 pb-2">
+                        <span class="text-slate-400">Origin Fetch (Miss):</span> 
+                        <span id="s-miss" class="text-rose-400 font-bold">0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Bots Blocked:</span> 
+                        <span id="s-bots" class="text-purple-400 font-bold">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center py-4 border-t border-slate-800 text-slate-500 text-xs">
+        Akamai Technologies © 2026 • Security & Performance Control Plane
+    </footer>
+
+    <script>
+        async function triggerPurge() {
+            document.getElementById('purge-status').innerText = "Đang truyền tín hiệu Fast Purge tới Edge nodes...";
+            let res = await fetch('/api/admin/purge', { method: 'POST' });
+            let data = await res.json();
+            document.getElementById('purge-status').innerText = data.message;
+        }
+
+        async function triggerReset() {
+            if(confirm("Bạn có chắc chắn muốn reset toàn bộ trạng thái demo về ban đầu không?")) {
+                let res = await fetch('/api/admin/reset', { method: 'POST' });
+                let data = await res.json();
+                alert(data.message);
+                location.reload(); // Tải lại trang admin
+            }
+        }
+
+        async function fetchStats() {
+            try {
+                let res = await fetch('/api/admin/stats');
+                let data = await res.json();
+                document.getElementById('s-total').innerText = data.totalRequests;
+                document.getElementById('s-hits').innerText = data.cacheHits;
+                document.getElementById('s-miss').innerText = data.cacheMisses;
+                document.getElementById('s-bots').innerText = data.botsBlocked;
+            } catch(e) {}
+        }
+
+        setInterval(fetchStats, 1000);
+        fetchStats();
+    </script>
+</body>
+</html>
